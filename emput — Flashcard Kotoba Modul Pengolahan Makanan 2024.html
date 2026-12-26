@@ -1,0 +1,2249 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>emput — Flashcard Kotoba Modul Pengolahan Makanan 2024</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+JP:wght@500;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      --bg-page: #ffffff;
+      --bg-surface: #ffffff;
+      --bg-muted: #f8faf9;
+      --bg-soft: #eef5f0;
+      --green-dark: #14532d;
+      --green-main: #16a34a;
+      --green-hover: #15803d;
+      --green-soft: #dcfce7;
+      --green-border: #bbf7d0;
+      --text-main: #0f172a;
+      --text-sub: #475569;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --danger-bg: #fef2f2;
+      --danger-border: #fecaca;
+      --danger-text: #b91c1c;
+      --fav-bg: #fffbeb;
+      --fav-border: #fde68a;
+      --fav-text: #b45309;
+      --radius-sm: 10px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+      --shadow-card: 0 8px 24px rgba(15, 23, 42, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      font-family: "Inter", "Noto Sans JP", system-ui, -apple-system, sans-serif;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .jp {
+      font-family: "Noto Sans JP", "Inter", sans-serif;
+    }
+
+    .wrap {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 16px 16px 96px;
+    }
+
+    .card-box {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .label-top {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-sub);
+      margin-bottom: 8px;
+      letter-spacing: 0.02em;
+    }
+
+    .select-box,
+    .input-box {
+      width: 100%;
+      background: var(--bg-surface);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .select-box:focus,
+    .input-box:focus {
+      border-color: var(--green-main);
+      box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.14);
+    }
+
+    .filter-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    @media (max-width: 540px) {
+      .filter-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Progress row */
+    .progress-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .badge-mastered {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--green-soft);
+      color: var(--green-dark);
+      border: 1px solid var(--green-border);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 800;
+    }
+
+    .text-remaining {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text-sub);
+    }
+
+    .progress-bar-bg {
+      width: 100%;
+      height: 8px;
+      background: #f1f5f9;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--green-main);
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+
+    /* 3D Flashcard */
+    .flashcard-stage {
+      perspective: 1200px;
+      margin-bottom: 14px;
+    }
+
+    .flashcard-3d {
+      position: relative;
+      width: 100%;
+      min-height: 270px;
+      transform-style: preserve-3d;
+      -webkit-transform-style: preserve-3d;
+      transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .flashcard-3d:focus-visible {
+      outline: 3px solid var(--green-main);
+      outline-offset: 3px;
+      border-radius: var(--radius-lg);
+    }
+
+    .flashcard-3d.is-flipped {
+      transform: rotateY(180deg);
+    }
+
+    .card-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .card-face-back {
+      transform: rotateY(180deg);
+      background: var(--bg-muted);
+      border-color: #cbd5e1;
+    }
+
+    .face-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .meta-pill {
+      background: #f1f5f9;
+      color: var(--text-sub);
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    .btn-fav-inline {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-sub);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-fav-inline.is-fav {
+      background: var(--fav-bg);
+      border-color: var(--fav-border);
+      color: var(--fav-text);
+    }
+
+    .face-center {
+      text-align: center;
+      padding: 12px 4px;
+    }
+
+    .main-jp {
+      font-size: clamp(1.8rem, 5vw, 2.75rem);
+      font-weight: 800;
+      color: var(--text-main);
+      margin: 0;
+      line-height: 1.3;
+      word-break: break-word;
+    }
+
+    .main-id {
+      font-size: clamp(1.2rem, 3.4vw, 1.65rem);
+      font-weight: 700;
+      color: var(--green-dark);
+      margin: 0;
+    }
+
+    .sub-reading {
+      font-size: clamp(1rem, 2.5vw, 1.2rem);
+      font-weight: 600;
+      color: var(--green-main);
+      margin-top: 8px;
+    }
+
+    .sub-meaning {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-top: 8px;
+    }
+
+    .face-bottom {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+
+    /* 2x2 Action Buttons */
+    .grid-2x2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .btn-cmd {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      font-size: 0.94rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .btn-cmd:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    .btn-cmd:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-light {
+      background: var(--bg-surface);
+      color: var(--text-main);
+    }
+
+    .btn-light:hover:not(:disabled) {
+      background: var(--bg-muted);
+    }
+
+    .btn-green {
+      background: var(--green-main);
+      color: #ffffff;
+      border-color: var(--green-main);
+    }
+
+    .btn-green:hover:not(:disabled) {
+      background: var(--green-hover);
+      border-color: var(--green-hover);
+    }
+
+    .btn-mark {
+      background: var(--green-soft);
+      color: var(--green-dark);
+      border-color: var(--green-border);
+    }
+
+    .btn-mark.is-mastered {
+      background: var(--bg-muted);
+      color: var(--text-sub);
+      border-color: var(--border);
+    }
+
+    /* Quiz Panel */
+    .quiz-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .quiz-score {
+      background: var(--green-soft);
+      color: var(--green-dark);
+      border: 1px solid var(--green-border);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 800;
+    }
+
+    .quiz-q-box {
+      background: var(--bg-muted);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      text-align: center;
+      margin: 12px 0;
+    }
+
+    .quiz-q-word {
+      font-size: clamp(1.5rem, 4vw, 2.1rem);
+      font-weight: 800;
+      margin: 4px 0 0;
+    }
+
+    .quiz-options {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .quiz-opt {
+      width: 100%;
+      text-align: left;
+      background: var(--bg-surface);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      font-size: 0.94rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .quiz-opt:hover:not(:disabled) {
+      border-color: var(--green-main);
+      background: var(--bg-soft);
+    }
+
+    .quiz-opt.is-right {
+      background: var(--green-soft);
+      border-color: var(--green-main);
+      color: var(--green-dark);
+    }
+
+    .quiz-opt.is-wrong {
+      background: var(--danger-bg);
+      border-color: #ef4444;
+      color: var(--danger-text);
+    }
+
+    .quiz-msg {
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 0.88rem;
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+
+    .quiz-msg.is-right {
+      background: var(--green-soft);
+      color: var(--green-dark);
+    }
+
+    .quiz-msg.is-wrong {
+      background: var(--danger-bg);
+      color: var(--danger-text);
+    }
+
+    /* List Panel */
+    .list-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .list-item {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    @media (max-width: 520px) {
+      .list-item {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+    }
+
+    .list-jp {
+      font-size: 1.12rem;
+      font-weight: 800;
+      margin: 0;
+    }
+
+    .list-reading {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--green-main);
+    }
+
+    .list-id {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text-sub);
+      margin-top: 2px;
+    }
+
+    .list-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+      font-size: 0.72rem;
+      font-weight: 700;
+    }
+
+    .tag-chip {
+      background: #f1f5f9;
+      color: var(--text-sub);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .tag-chip.mastered {
+      background: var(--green-soft);
+      color: var(--green-dark);
+    }
+
+    .tag-chip.fav {
+      background: var(--fav-bg);
+      color: var(--fav-text);
+    }
+
+    .list-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-mini {
+      border: 1px solid var(--border);
+      background: var(--bg-surface);
+      color: var(--text-main);
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-mini.open {
+      background: var(--green-main);
+      color: #ffffff;
+      border-color: var(--green-main);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 28px 16px;
+      color: var(--text-muted);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius-md);
+    }
+
+    /* Bottom Navigation */
+    .bottom-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: var(--bg-surface);
+      border-top: 1px solid var(--border);
+      padding: 8px 12px calc(8px + env(safe-area-inset-bottom));
+      z-index: 30;
+    }
+
+    .bottom-bar-inner {
+      max-width: 720px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .nav-tab {
+      background: var(--bg-muted);
+      color: var(--text-sub);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 8px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .nav-tab.is-active {
+      background: var(--green-main);
+      color: #ffffff;
+      border-color: var(--green-main);
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 72px;
+      transform: translateX(-50%) translateY(12px);
+      background: var(--text-main);
+      color: #ffffff;
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 50;
+      max-width: calc(100vw - 24px);
+      text-align: center;
+    }
+
+    .toast.is-shown {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <!-- PANEL 1: FLASHCARD (Starts directly with front-card selector) -->
+    <section id="panelFlashcard" aria-label="Flashcard emput">
+      <div class="card-box">
+        <label for="frontSelect" class="label-top">Sisi Depan Flashcard:</label>
+        <select id="frontSelect" class="select-box">
+          <option value="jp">Bahasa Jepang (Kanji / Kana)</option>
+          <option value="id">Bahasa Indonesia (Arti)</option>
+        </select>
+
+        <div class="filter-row">
+          <div>
+            <label for="cardChapterSelect" class="label-top">Halaman Modul:</label>
+            <select id="cardChapterSelect" class="select-box">
+              <option value="all">Semua Halaman (1–65)</option>
+              <option value="p1_10">Hal. 1–10 (Pengantar &amp; Bahaya)</option>
+              <option value="p11_25">Hal. 11–25 (Keracunan &amp; Higiene)</option>
+              <option value="p26_41">Hal. 26–41 (Bahan, Proses &amp; HACCP)</option>
+              <option value="p42_65">Hal. 42–65 (Keselamatan &amp; Rambu)</option>
+            </select>
+          </div>
+          <div>
+            <label for="cardStatusSelect" class="label-top">Status Hafalan:</label>
+            <select id="cardStatusSelect" class="select-box">
+              <option value="all">Semua Kartu</option>
+              <option value="unmastered">Belum Hafal Saja</option>
+              <option value="mastered">Sudah Hafal Saja</option>
+              <option value="fav">Favorit Saja</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="card-box">
+        <div class="progress-header">
+          <span id="masteredCountBadge" class="badge-mastered">✅ Hafal: 0 / 0</span>
+          <span id="remainingCountText" class="text-remaining">Sisa Kartu Belum Hafal: 0</span>
+        </div>
+        <div class="progress-bar-bg">
+          <div id="progressFill" class="progress-bar-fill"></div>
+        </div>
+      </div>
+
+      <div class="flashcard-stage">
+        <div
+          id="flashcard3d"
+          class="flashcard-3d"
+          role="button"
+          tabindex="0"
+          aria-label="Kartu flashcard emput. Klik atau tekan Spasi atau Enter untuk membalik"
+        >
+          <div class="card-face">
+            <div class="face-top">
+              <span id="frontPageBadge" class="meta-pill">Hal. 1 • No. 1</span>
+              <button type="button" id="btnFavFront" class="btn-fav-inline">☆ Favorit</button>
+            </div>
+            <div id="frontBody" class="face-center"></div>
+            <div class="face-bottom">
+              <span id="cardOrderText">Kartu 1 / 1</span>
+              <span>Klik / Spasi / Enter untuk balik</span>
+            </div>
+          </div>
+
+          <div class="card-face card-face-back">
+            <div class="face-top">
+              <span id="backPageBadge" class="meta-pill">Sisi Belakang</span>
+              <button type="button" id="btnFavBack" class="btn-fav-inline">☆ Favorit</button>
+            </div>
+            <div id="backBody" class="face-center"></div>
+            <div class="face-bottom">
+              <span>emput • Modul Pengolahan Makanan 2024</span>
+              <span>Klik / Spasi / Enter untuk balik</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="cardEmptyBox" class="empty-state hidden">
+        Tidak ada kartu yang cocok dengan filter saat ini.
+      </div>
+
+      <div class="grid-2x2">
+        <button type="button" id="btnPrev" class="btn-cmd btn-light">← Mundur</button>
+        <button type="button" id="btnNext" class="btn-cmd btn-green">Maju →</button>
+        <button type="button" id="btnShuffle" class="btn-cmd btn-light">Acak</button>
+        <button type="button" id="btnToggleMaster" class="btn-cmd btn-mark">✓ Hafal</button>
+      </div>
+    </section>
+
+    <!-- PANEL 2: KUIS -->
+    <section id="panelQuiz" class="hidden" aria-label="Kuis emput">
+      <div class="card-box">
+        <div class="quiz-top">
+          <strong style="font-size: 1rem;">Kuis Kotoba emput</strong>
+          <span id="quizScoreBadge" class="quiz-score">Skor: 0 / 0</span>
+        </div>
+
+        <div class="filter-row" style="margin-top: 0;">
+          <div>
+            <label for="quizPageSelect" class="label-top">Halaman Modul:</label>
+            <select id="quizPageSelect" class="select-box">
+              <option value="all">Semua Halaman</option>
+              <option value="p1_10">Hal. 1–10</option>
+              <option value="p11_25">Hal. 11–25</option>
+              <option value="p26_41">Hal. 26–41</option>
+              <option value="p42_65">Hal. 42–65</option>
+            </select>
+          </div>
+          <div>
+            <label for="quizModeSelect" class="label-top">Jenis Kuis:</label>
+            <select id="quizModeSelect" class="select-box">
+              <option value="meaning">Tebak Arti Indonesia</option>
+              <option value="reading">Tebak Furigana / Bacaan</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="quiz-q-box">
+          <div id="quizPromptText" class="label-top" style="margin-bottom: 4px;">Pilih arti yang tepat:</div>
+          <p id="quizQuestionWord" class="quiz-q-word jp">—</p>
+        </div>
+
+        <div id="quizOptionsList" class="quiz-options"></div>
+        <div id="quizFeedback" class="quiz-msg hidden"></div>
+
+        <button type="button" id="btnNextQuiz" class="btn-cmd btn-green" style="width: 100%;">
+          Soal Berikutnya →
+        </button>
+      </div>
+    </section>
+
+    <!-- PANEL 3: DAFTAR KOTOBA -->
+    <section id="panelList" class="hidden" aria-label="Daftar Kotoba emput">
+      <div class="card-box">
+        <strong style="font-size: 1rem; display: block; margin-bottom: 10px;">
+          Daftar Kotoba (Modul Pengolahan Makanan 2024)
+        </strong>
+
+        <label for="searchInput" class="label-top">Cari Kanji, Furigana, atau Arti:</label>
+        <input
+          type="text"
+          id="searchInput"
+          class="input-box jp"
+          placeholder="Contoh: 飲料, 危害要因, 転倒, atau minuman..."
+        />
+
+        <div class="filter-row">
+          <div>
+            <label for="listPageSelect" class="label-top">Halaman Modul:</label>
+            <select id="listPageSelect" class="select-box">
+              <option value="all">Semua Halaman</option>
+              <option value="p1_10">Hal. 1–10</option>
+              <option value="p11_25">Hal. 11–25</option>
+              <option value="p26_41">Hal. 26–41</option>
+              <option value="p42_65">Hal. 42–65</option>
+            </select>
+          </div>
+          <div>
+            <label for="listFilterSelect" class="label-top">Saring:</label>
+            <select id="listFilterSelect" class="select-box">
+              <option value="all">Semua</option>
+              <option value="mastered">Hafal</option>
+              <option value="unmastered">Belum Hafal</option>
+              <option value="fav">Favorit</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="listCounter" class="text-remaining" style="margin-top: 12px;">Menampilkan 0 kotoba</div>
+        <div id="vocabList" class="list-stack"></div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toastBox" class="toast" role="status" aria-live="polite"></div>
+
+  <nav class="bottom-bar" aria-label="Menu Navigasi">
+    <div class="bottom-bar-inner">
+      <button type="button" id="tabFlashcard" class="nav-tab is-active">Flashcard</button>
+      <button type="button" id="tabQuiz" class="nav-tab">Kuis</button>
+      <button type="button" id="tabList" class="nav-tab">Daftar Kotoba</button>
+    </div>
+  </nav>
+
+  <script>
+    (function () {
+      "use strict";
+
+      // Cleaned & normalized vocabulary from KOTOBA MODUL 2024 TERBARU - WM.pdf
+      const RAW_ITEMS = [
+        // Hal. 1
+        [1, 1, "飲料", "いんりょう", "minuman"],
+        [1, 2, "食料品", "しょくりょうひん", "bahan makanan"],
+        [1, 3, "欠かせません", "かかせません", "sangat penting / tidak bisa dilewatkan"],
+        [1, 4, "製造する", "せいぞうする", "memproduksi / pembuatan"],
+        [1, 5, "飲食料品製造業", "いんしょくりょうひんせいぞうぎょう", "industri manufaktur makanan dan minuman"],
+        [1, 6, "ハム・ソーセージ", "ハム・ソーセージ", "ham dan sosis daging"],
+
+        // Hal. 2
+        [2, 7, "魚の缶詰", "さかなのかんづめ", "ikan kaleng"],
+        [2, 8, "惣菜", "そうざい", "lauk-pauk / makanan pendamping"],
+        [2, 9, "冷凍食品", "れいとうしょくひん", "makanan beku"],
+        [2, 10, "農林水産省", "のうりんすいさんしょう", "Kementerian Pertanian, Kehutanan, dan Perikanan"],
+        [2, 11, "統計", "とうけい", "statistik"],
+        [2, 12, "国内生産額", "こくないせいさんがく", "jumlah produksi dalam negeri"],
+        [2, 13, "数年", "すうねん", "beberapa tahun"],
+        [2, 14, "兆円", "ちょうえん", "triliun yen"],
+        [2, 15, "特定技能1号", "とくていぎのう1ごう", "keahlian khusus tingkat 1"],
+        [2, 16, "在留資格者", "ざいりゅうしかくしゃ", "orang berstatus izin tinggal"],
+        [2, 17, "業種", "ぎょうしゅ", "jenis industri"],
+        [2, 18, "食品衛生", "しょくひんえいせい", "kebersihan / higiene makanan"],
+        [2, 19, "労働安全", "ろうどうあんぜん", "keselamatan kerja"],
+        [2, 20, "知識", "ちしき", "pengetahuan"],
+        [2, 21, "技能", "ぎのう", "keahlian"],
+        [2, 22, "必要", "ひつよう", "perlu / membutuhkan"],
+
+        // Hal. 3
+        [3, 23, "命", "いのち", "nyawa / kehidupan"],
+        [3, 24, "生命", "せいめい", "kehidupan"],
+        [3, 25, "守る", "まもる", "melindungi"],
+        [3, 26, "信用", "しんよう", "kepercayaan / kredibilitas"],
+        [3, 27, "安全保護具", "あんぜんほごぐ", "peralatan perlindungan keselamatan"],
+        [3, 28, "着用", "ちゃくよう", "memakai / mengenakan"],
+        [3, 29, "作業者", "さぎょうしゃ", "pekerja"],
+        [3, 30, "健康", "けんこう", "kesehatan"],
+
+        // Hal. 5
+        [5, 1, "基本", "きほん", "dasar"],
+        [5, 2, "行動", "こうどう", "tindakan"],
+        [5, 3, "清潔", "せいけつ", "kebersihan"],
+        [5, 4, "設備", "せつび", "fasilitas / peralatan"],
+        [5, 5, "保管", "ほかん", "penyimpanan"],
+        [5, 6, "共通する", "きょうつうする", "memiliki kesamaan / umum"],
+        [5, 7, "一般", "いっぱん", "umum"],
+        [5, 8, "重要", "じゅうよう", "penting"],
+        [5, 9, "施設", "しせつ", "fasilitas"],
+        [5, 10, "種類", "しゅるい", "jenis"],
+        [5, 11, "特徴", "とくちょう", "fitur / ciri khas"],
+        [5, 12, "応じて", "おうじて", "bergantung pada / sesuai"],
+        [5, 13, "工程", "こうてい", "proses"],
+        [5, 14, "組み合わせて", "くみあわせて", "mengombinasikan"],
+
+        // Hal. 6
+        [6, 1, "危害要因", "きがいよういん", "faktor bahaya"],
+        [6, 2, "含まれない", "ふくまれない", "tidak termasuk"],
+        [6, 3, "活動", "かつどう", "aktivitas"],
+        [6, 4, "学習する", "がくしゅうする", "mempelajari"],
+
+        // Hal. 7
+        [7, 1, "物理的危害要因", "ぶつりてききがいよういん", "bahaya fisik"],
+        [7, 2, "化学的危害要因", "かがくてききがいよういん", "bahaya kimia"],
+        [7, 3, "生物的危害要因", "せいぶつてききがいよういん", "bahaya biologis"],
+        [7, 4, "硬い", "かたい", "keras"],
+        [7, 5, "歯が欠ける", "はがかける", "gigi gompal / terkelupas"],
+        [7, 6, "尖って", "とがって", "lancip / runcing"],
+        [7, 7, "傷", "きず", "luka / goresan"],
+        [7, 8, "代表的な", "だいひょうてきな", "utama / perwakilan"],
+        [7, 9, "金属片", "きんぞくへん", "serpihan logam"],
+        [7, 10, "ガラス片", "ガラスへん", "pecahan / sepotong kaca"],
+        [7, 11, "プラスチック片", "プラスチックへん", "potongan plastik"],
+        [7, 12, "石", "いし", "batu"],
+        [7, 13, "原材料", "げんざいりょう", "bahan baku"],
+        [7, 14, "取り除く", "とりのぞく", "menghilangkan / menyingkirkan"],
+        [7, 15, "異物", "いぶつ", "benda asing"],
+        [7, 16, "卵の殻", "たまごのから", "kulit telur"],
+        [7, 17, "硬質異物", "こうしついぶつ", "benda asing yang keras"],
+        [7, 18, "混入", "こんにゅう", "kontaminasi / tercampur"],
+        [7, 19, "防止", "ぼうし", "pencegahan"],
+        [7, 20, "土", "つち", "tanah"],
+        [7, 21, "小石", "こいし", "kerikil"],
+        [7, 22, "洗浄", "せんじょう", "pencucian"],
+        [7, 23, "選別", "せんべつ", "penyortiran"],
+        [7, 24, "下処理", "したしょり", "persiapan awal / penanganan awal"],
+        [7, 25, "野菜の根の部分", "やさいのねのぶぶん", "bagian akar sayuran"],
+        [7, 26, "貝の殻", "かいのから", "kulit kerang"],
+        [7, 27, "魚のエラ", "さかなのエラ", "insang ikan"],
+        [7, 28, "骨", "ほね", "tulang"],
+
+        // Hal. 8
+        [8, 1, "蓋", "ふた", "tutup"],
+        [8, 2, "紙片", "しへん", "potongan / selembar kertas"],
+        [8, 3, "不潔", "ふけつ", "kotor / tidak bersih"],
+        [8, 4, "不衛生", "ふえいせい", "tidak higienis / tidak sehat"],
+        [8, 5, "苦情（クレーム）", "くじょう", "keluhan / komplain (klaim)"],
+        [8, 6, "返品", "へんぴん", "retur / pengembalian barang"],
+        [8, 7, "会社の信用", "かいしゃのしんよう", "kepercayaan / kredibilitas perusahaan"],
+        [8, 8, "落とす", "おとす", "menjatuhkan"],
+        [8, 9, "物質", "ぶっしつ", "zat / bahan"],
+        [8, 10, "ヒスタミン", "ヒスタミン", "histamin"],
+        [8, 11, "じゃがいもの芽", "じゃがいものめ", "tunas / kecambah kentang"],
+        [8, 12, "ソラニン", "ソラニン", "solanin"],
+        [8, 13, "殺菌剤", "さっきんざい", "bahan pembunuh kuman / disinfektan"],
+        [8, 14, "薬剤", "やくざい", "obat / bahan kimia"],
+        [8, 15, "化学物質", "かがくぶっしつ", "zat kimia"],
+        [8, 16, "反応", "はんのう", "reaksi"],
+        [8, 17, "過剰", "かじょう", "kelebihan"],
+        [8, 18, "症状", "しょうじょう", "gejala"],
+        [8, 19, "かゆみ", "かゆみ", "gatal"],
+        [8, 20, "じんましん", "じんましん", "biduran / kaligata"],
+        [8, 21, "唇", "くちびる", "bibir"],
+        [8, 22, "まぶたの腫れ", "まぶたのはれ", "pembengkakan kelopak mata"],
+        [8, 23, "法律", "ほうりつ", "hukum / undang-undang"],
+        [8, 24, "発症数", "はっしょうすう", "jumlah kasus gejala"],
+
+        // Hal. 9
+        [9, 25, "加工食品", "かこうしょくひん", "makanan olahan"],
+        [9, 26, "表示", "ひょうじ", "label / menampilkan"],
+        [9, 27, "義務", "ぎむ", "kewajiban"],
+        [9, 28, "推奨", "すいしょう", "anjuran / rekomendasi"],
+        [9, 29, "準ずるもの", "じゅんずるもの", "hal yang setara / disamakan"],
+        [9, 1, "品目", "ひんもく", "item / jenis produk"],
+        [9, 2, "くるみ", "くるみ", "kenari"],
+        [9, 3, "移される", "うつされる", "dipindahkan"],
+        [9, 4, "調理", "ちょうり", "memasak / mengolah makanan"],
+        [9, 5, "まな板", "まないた", "talenan"],
+        [9, 6, "包丁", "ほうちょう", "pisau dapur"],
+        [9, 7, "ゆで卵", "ゆでたまご", "telur rebus"],
+        [9, 8, "洗浄剤", "せんじょうざい", "deterjen / sabun pencuci"],
+        [9, 9, "残らない", "のこらない", "tidak tersisa"],
+        [9, 10, "流す", "ながす", "membilas / mengalirkan"],
+        [9, 11, "獲った", "とった", "ditangkap / dipanen"],
+        [9, 12, "条件", "じょうけん", "kondisi / syarat"],
+        [9, 13, "マグロ", "マグロ", "tuna"],
+        [9, 14, "イワシ", "イワシ", "sarden"],
+        [9, 15, "サバ", "サバ", "makarel / kembung"],
+
+        // Hal. 10
+        [10, 1, "赤身魚", "あかみざかな", "ikan berdaging merah"],
+        [10, 2, "似た", "にた", "mirip / sama"],
+        [10, 3, "増える", "ふえる", "bertambah / meningkat"],
+        [10, 4, "じゃがいもの芽", "じゃがいものめ", "tunas / kecambah kentang"],
+        [10, 5, "吐き気", "はきけ", "mual"],
+        [10, 6, "おう吐", "おうと", "muntah"],
+        [10, 7, "下痢", "げり", "diare"],
+        [10, 8, "腹痛", "ふくつう", "sakit perut"],
+        [10, 9, "頭痛", "ずつう", "sakit kepala"],
+        [10, 10, "食中毒", "しょくちゅうどく", "keracunan makanan"],
+        [10, 11, "取り除く", "とりのぞく", "menghilangkan / membuang"],
+        [10, 12, "防ぐ", "ふせぐ", "mencegah"],
+        [10, 13, "細菌", "さいきん", "bakteri"],
+        [10, 14, "寄生虫", "きせいちゅう", "parasit"],
+        [10, 15, "カビ", "カビ", "kapang / jamur"],
+        [10, 16, "病原", "びょうげん", "patogen (penyebab penyakit)"],
+        [10, 17, "顕微鏡", "けんびきょう", "mikroskop"],
+        [10, 18, "生き物", "いきもの", "makhluk hidup"],
+
+        // Hal. 11
+        [11, 1, "発症する", "はっしょうする", "mengalami gejala penyakit"],
+        [11, 2, "鶏卵", "けいらん", "telur ayam"],
+        [11, 3, "魚介類", "ぎょかいるい", "makanan laut / hasil laut"],
+        [11, 4, "激しい下痢", "はげしいげり", "diare parah"],
+        [11, 5, "毒素", "どくそ", "toksin / racun"],
+        [11, 6, "井戸水", "いどみず", "air sumur"],
+        [11, 7, "血便", "けつべん", "tinja berdarah"],
+        [11, 8, "皮膚", "ひふ", "kulit"],
+        [11, 9, "傷", "きず", "luka"],
+        [11, 10, "芽胞", "がほう", "spora"],
+        [11, 11, "呼吸困難", "こきゅうこんなん", "sesak napas / sulit bernapas"],
+
+        // Hal. 12
+        [12, 1, "発生", "はっせい", "terjadi / kejadian"],
+        [12, 2, "食中毒", "しょくちゅうどく", "keracunan makanan"],
+        [12, 3, "予防", "よぼう", "pencegahan"],
+        [12, 4, "つけない", "つけない", "tidak menempelkan / tidak membawa"],
+        [12, 5, "増やさない", "ふやさない", "tidak memperbanyak"],
+        [12, 6, "やっつける（ころす）", "やっつける", "membunuh / membasmi"],
+        [12, 7, "作業開始前", "さぎょうかいしまえ", "sebelum mulai bekerja"],
+        [12, 8, "温度", "おんど", "suhu"],
+        [12, 9, "水分", "すいぶん", "kadar air / kelembapan"],
+        [12, 10, "栄養", "えいよう", "nutrisi / gizi"],
+        [12, 11, "湿度", "しつど", "kelembapan udara"],
+        [12, 12, "環境", "かんきょう", "lingkungan"],
+        [12, 13, "好み", "このみ", "kondisi kesukaan"],
+        [12, 14, "加熱", "かねつ", "pemanasan"],
+
+        // Hal. 13
+        [13, 1, "厳しい", "きびしい", "ketat"],
+        [13, 2, "濃度の薬剤", "のうどのやくざい", "larutan bahan kimia berkonsentrasi"],
+        [13, 3, "食品全体", "しょくひんぜんたい", "seluruh bagian makanan"],
+        [13, 4, "冷やす", "ひやす", "mendinginkan"],
+        [13, 5, "代表的", "だいひょうてき", "representatif / umum"],
+        [13, 6, "牡蠣", "かき", "tiram"],
+        [13, 7, "汚染", "おせん", "kontaminasi / pencemaran"],
+        [13, 8, "大便", "だいべん", "kotoran / tinja"],
+        [13, 9, "吐いた", "はいた", "muntah"],
+        [13, 10, "次亜塩素酸ナトリウム", "じあえんそさんナトリウム", "natrium hipoklorit"],
+        [13, 11, "溶液", "ようえき", "larutan"],
+        [13, 12, "布巾", "ふきん", "kain lap / serbet"],
+        [13, 13, "原則", "げんそく", "prinsip"],
+        [13, 14, "対策", "たいさく", "tindakan penanggulangan"],
+        [13, 15, "有効", "ゆうこう", "efektif"],
+
+        // Hal. 14
+        [14, 1, "食品製造工場", "しょくひんせいぞうこうじょう", "pabrik pembuatan makanan"],
+        [14, 2, "持ち込まない", "もちこまない", "tidak membawa masuk"],
+        [14, 3, "感染", "かんせん", "infeksi"],
+        [14, 4, "消毒", "しょうどく", "desinfeksi"],
+        [14, 5, "おう吐物", "おうとぶつ", "muntahan"],
+        [14, 6, "専門用具", "せんもんようぐ", "peralatan khusus"],
+        [14, 7, "処理する", "しょりする", "menangani / memproses"],
+        [14, 8, "広げない", "ひろげない", "tidak menyebarkan"],
+        [14, 9, "カビ", "カビ", "kapang / jamur"],
+        [14, 10, "増殖", "ぞうしょく", "perkembangbiakan"],
+        [14, 11, "胞子", "ほうし", "spora"],
+        [14, 12, "存在", "そんざい", "keberadaan"],
+        [14, 13, "完全", "かんぜん", "sempurna / sepenuhnya"],
+        [14, 14, "豆", "まめ", "kacang-kacangan"],
+        [14, 15, "穀類", "こくるい", "biji-bijian / serealia"],
+        [14, 16, "生えた", "はえた", "tumbuh"],
+        [14, 17, "寄生虫", "きせいちゅう", "parasit"],
+        [14, 18, "表面", "ひょうめん", "permukaan"],
+        [14, 19, "体内", "たいない", "di dalam tubuh"],
+        [14, 20, "アニサキス", "アニサキス", "anisakis"],
+        [14, 21, "魚介類", "ぎょかいるい", "makanan laut"],
+        [14, 22, "生", "なま", "mentah"],
+
+        // Hal. 15
+        [15, 1, "共通", "きょうつう", "umum / bersama"],
+        [15, 2, "整理", "せいり", "pemilahan / merapikan barang perlu"],
+        [15, 3, "整頓", "せいとん", "penataan / merapikan"],
+        [15, 4, "清掃", "せいそう", "pembersihan"],
+        [15, 5, "清潔", "せいけつ", "menjaga kebersihan"],
+        [15, 6, "習慣付け", "しゅうかんづけ", "pembiasaan"],
+        [15, 7, "しつけ", "しつけ", "kedisiplinan"],
+        [15, 8, "取出せる", "とりだせる", "dapat diambil / dikeluarkan"],
+        [15, 9, "順序", "じゅんじょ", "urutan"],
+        [15, 10, "数量", "すうりょう", "kuantitas / jumlah"],
+        [15, 11, "表示", "ひょうじ", "label / penandaan"],
+        [15, 12, "磨く", "みがく", "menggosok / membersihkan"],
+        [15, 13, "拭いたり", "ふいたり", "mengelap"],
+        [15, 14, "見た目", "みため", "tampilan / terlihat"],
+        [15, 15, "とおりに", "とおりに", "sesuai dengan"],
+        [15, 16, "実行", "じっこう", "pelaksanaan / eksekusi"],
+        [15, 17, "保つ", "たもつ", "menjaga / mempertahankan"],
+        [15, 18, "手指", "てゆび", "jari tangan"],
+
+        // Hal. 16
+        [16, 1, "役立ちます", "やくだちます", "bermanfaat / membantu"],
+        [16, 2, "触れる", "ふれる", "menyentuh"],
+        [16, 3, "交差汚染", "こうさおせん", "kontaminasi silang"],
+        [16, 4, "使い分け", "つかいわけ", "penggunaan terpisah / sesuai peruntukan"],
+        [16, 5, "通常", "つうじょう", "biasanya / normal"],
+        [16, 6, "清潔作業区域", "せいけつさぎょうくいき", "area kerja bersih"],
+        [16, 7, "準清潔作業区域", "じゅんせいけつさぎょうくいき", "area kerja semi-bersih"],
+        [16, 8, "汚染作業区域", "おせんさぎょうくいき", "area kerja terkontaminasi / kotor"],
+        [16, 9, "ゾーニング", "ゾーニング", "zonasi / pembagian zona"],
+        [16, 10, "区分衛生管理", "くぶんえいせいかんり", "manajemen kebersihan terpisah per zona"],
+        [16, 11, "取り扱い", "とりあつかい", "penanganan"],
+        [16, 12, "下処理", "したしょり", "persiapan awal"],
+        [16, 13, "出荷", "しゅっか", "pengiriman produk"],
+        [16, 14, "詰めた", "つめた", "diisi / dikemas"],
+
+        // Hal. 17
+        [17, 1, "通らない", "とおらない", "tidak melewati"],
+        [17, 2, "ほこり", "ほこり", "debu"],
+        [17, 3, "不要", "ふよう", "tidak perlu"],
+        [17, 4, "通路", "つうろ", "lorong / jalur"],
+        [17, 5, "定期的", "ていきてき", "secara berkala / teratur"],
+        [17, 6, "ネズミ", "ネズミ", "tikus"],
+        [17, 7, "虫", "むし", "serangga"],
+        [17, 8, "状況", "じょうきょう", "situasi / kondisi"],
+        [17, 9, "排水溝", "はいすいこう", "saluran pembuangan air"],
+        [17, 10, "ミキサー", "ミキサー", "mixer / pengaduk"],
+        [17, 11, "スライサー", "スライサー", "alat pengiris (slicer)"],
+        [17, 12, "分解", "ぶんかい", "membongkar"],
+        [17, 13, "目立つ", "めだつ", "menonjol / mencolok"],
+        [17, 14, "直接", "ちょくせつ", "secara langsung"],
+
+        // Hal. 18
+        [18, 1, "乾燥する", "かんそうする", "mengeringkan / kering"],
+        [18, 2, "たわし", "たわし", "sikat penggosok"],
+        [18, 3, "濡れる", "ぬれる", "menjadi basah"],
+        [18, 4, "発生", "はっせい", "kejadian / muncul"],
+        [18, 5, "皮膚", "ひふ", "kulit"],
+        [18, 6, "保管庫", "ほかんこ", "lemari / ruang penyimpanan"],
+        [18, 7, "名称", "めいしょう", "nama / sebutan"],
+
+        // Hal. 19
+        [19, 1, "健康", "けんこう", "kesehatan"],
+        [19, 2, "職場", "しょくば", "tempat kerja"],
+        [19, 3, "定期的", "ていきてき", "secara teratur"],
+        [19, 4, "健康診断", "けんこうしんだん", "pemeriksaan kesehatan"],
+        [19, 5, "検便", "けんべん", "tes tinja"],
+        [19, 6, "汚れ", "よごれ", "kotoran"],
+        [19, 7, "異物", "いぶつ", "benda asing"],
+        [19, 8, "更衣室", "こういしつ", "ruang ganti"],
+        [19, 9, "つけ爪", "つけつめ", "kuku palsu"],
+        [19, 10, "イヤリング", "イヤリング", "anting-anting"],
+        [19, 11, "ネックレス", "ネックレス", "kalung"],
+        [19, 12, "ピアス", "ピアス", "anting tindik"],
+        [19, 13, "鏡", "かがみ", "cermin"],
+        [19, 14, "衣服", "いふく", "pakaian"],
+
+        // Hal. 20-21
+        [20, 1, "順序", "じゅんじょ", "urutan"],
+        [20, 2, "頭髪", "とうはつ", "rambut kepala"],
+        [20, 3, "ブラッシング", "ブラッシング", "menyisir / menyikat rambut"],
+        [20, 4, "かぶります", "かぶります", "memakai (di kepala)"],
+        [20, 5, "留めます", "とめます", "mengancingkan / mengaitkan"],
+        [21, 1, "粘着ローラー", "ねんちゃくローラー", "rol perekat (lint roller)"],
+        [21, 2, "エアーシャワー", "エアーシャワー", "air shower (pancuran udara)"],
+        [21, 3, "履き物", "はきもの", "alas kaki"],
+        [21, 4, "履き替える", "はきかえる", "mengganti alas kaki / sepatu"],
+
+        // Hal. 22-23
+        [22, 1, "絞り", "しぼり", "bagian kerut / bukaan"],
+        [22, 2, "端", "はし", "ujung / tepi"],
+        [22, 3, "襟", "えり", "kerah"],
+        [22, 4, "付着", "ふちゃく", "menempel / adhesi"],
+        [22, 5, "縦襟", "たてえり", "kerah tegak"],
+        [22, 6, "エプロン", "エプロン", "celemek"],
+        [22, 7, "腕カバー", "うでカバー", "pelindung lengan"],
+        [22, 8, "ふかく", "ふかく", "secara mendalam"],
+        [22, 9, "合ってる", "あってる", "sesuai / pas"],
+        [22, 10, "袖", "そで", "lengan baju"],
+
+        // Hal. 24
+        [24, 1, "直前", "ちょくぜん", "tepat sebelum"],
+        [24, 2, "盛り付け", "もりつけ", "penataan / penyajian makanan"],
+        [24, 3, "汚染作業区域", "おせんさぎょうくいき", "area kerja terkontaminasi"],
+        [24, 4, "非汚染作業区域", "ひおせんさぎょうくいき", "area kerja tidak terkontaminasi"],
+
+        // Hal. 25
+        [25, 1, "流水", "りゅうすい", "air mengalir"],
+        [25, 2, "せっけん", "せっけん", "sabun"],
+        [25, 3, "指の先", "ゆびのさき", "ujung jari"],
+        [25, 4, "秒間程度", "びょうかんていど", "sekitar beberapa detik"],
+        [25, 5, "流す", "ながす", "membilas dengan air"],
+        [25, 6, "乾かす", "かわかす", "mengeringkan"],
+        [25, 7, "両手", "りょうて", "kedua tangan"],
+        [25, 8, "吹付", "ふきつけ", "penyemprotan"],
+        [25, 9, "すりこむ", "すりこむ", "menggosokkan merata"],
+
+        // Hal. 26
+        [26, 1, "交換", "こうかん", "menukar / mengganti"],
+        [26, 2, "徹底", "てってい", "ketelitian / penerapan menyeluruh"],
+        [26, 3, "殺菌済み", "さっきんずみ", "sudah disterilkan"],
+        [26, 4, "不備", "ふび", "kekurangan / ketidaklengkapan"],
+        [26, 5, "たんや", "たんや", "dahak"],
+        [26, 6, "つば", "つば", "ludah / air liur"],
+        [26, 7, "吐いて", "はいて", "muntah"],
+        [26, 8, "せき", "せき", "batuk"],
+        [26, 9, "関係", "かんけい", "hubungan / kaitan"],
+
+        // Hal. 27
+        [27, 1, "ホチキスの針", "ホチキスのはり", "isi staples"],
+        [27, 2, "臭い", "におい", "bau"],
+        [27, 3, "品質", "ひんしつ", "kualitas / mutu"],
+        [27, 4, "影響", "えいきょう", "pengaruh / dampak"],
+        [27, 5, "香水", "こうすい", "parfum"],
+        [27, 6, "意図的", "いとてき", "disengaja"],
+        [27, 7, "記録", "きろく", "catatan"],
+        [27, 8, "倉庫", "そうこ", "gudang"],
+        [27, 9, "外部", "がいぶ", "bagian luar"],
+        [27, 10, "照らし合わせて", "てらしあわせて", "mencocokkan / membandingkan"],
+        [27, 11, "届く", "とどく", "tiba / sampai"],
+        [27, 12, "受入検査", "うけいれけんさ", "inspeksi / pengecekan penerimaan"],
+        [27, 13, "期限", "きげん", "batas waktu / tenggat"],
+        [27, 14, "保存", "ほぞん", "penyimpanan"],
+        [27, 15, "表示", "ひょうじ", "label / keterangan"],
+        [27, 16, "品温", "ひんおん", "suhu produk"],
+        [27, 17, "腐敗", "ふはい", "pembusukan"],
+        [27, 18, "包装", "ほうそう", "pengemasan"],
+
+        // Hal. 28-29
+        [28, 1, "消費期限", "しょうひきげん", "batas aman konsumsi"],
+        [28, 2, "適切", "てきせつ", "tepat / sesuai"],
+        [28, 3, "返品", "へんぴん", "pengembalian barang (retur)"],
+        [28, 4, "交換", "こうかん", "menukar"],
+        [28, 5, "合格", "ごうかく", "lulus / memenuhi syarat"],
+        [29, 1, "種類", "しゅるい", "jenis"],
+        [29, 2, "異なる", "ことなる", "berbeda"],
+        [29, 3, "冷凍水産物", "れいとうすいさんぶつ", "produk perikanan beku"],
+
+        // Hal. 30
+        [30, 1, "隙間", "すきま", "celah"],
+        [30, 2, "詰め込んで", "つめこんで", "menjejalkan / penuh sesak"],
+        [30, 3, "全体", "ぜんたい", "keseluruhan"],
+        [30, 4, "回らない", "まわらない", "tidak bersirkulasi / tidak berputar"],
+        [30, 5, "割詰めた", "わりつめた", "mengatur porsi / mengisi"],
+        [30, 6, "互いに", "たがいに", "satu sama lain"],
+        [30, 7, "冷やす", "ひやす", "mendinginkan"],
+        [30, 8, "節電", "せつでん", "penghematan listrik / energi"],
+        [30, 9, "低温", "ていおん", "suhu rendah"],
+        [30, 10, "保つ", "たもつ", "menjaga"],
+        [30, 11, "定期的", "ていきてき", "secara teratur"],
+        [30, 12, "測定", "そくてい", "pengukuran"],
+        [30, 13, "結果", "けっか", "hasil"],
+        [30, 14, "食品衛生法", "しょくひんえいせいほう", "UU Sanitasi Pangan"],
+        [30, 15, "賞味期限", "しょうみきげん", "batas waktu terbaik (kualitas)"],
+        [30, 18, "加工食品", "かこうしょくひん", "makanan olahan"],
+        [30, 19, "企業", "きぎょう", "perusahaan"],
+        [30, 20, "未開封", "みかいふう", "belum dibuka / tersegel"],
+
+        // Hal. 31-32
+        [31, 1, "納品", "のうひん", "pengiriman / penyerahan barang"],
+        [31, 2, "下処理", "したしょり", "persiapan awal"],
+        [31, 3, "工夫", "くふう", "upaya / inovasi cara kerja"],
+        [31, 4, "解凍", "かいとう", "pencairan (bahan beku)"],
+        [31, 5, "加温", "かおん", "pemanasan"],
+        [31, 6, "自然", "しぜん", "alami"],
+        [31, 7, "水道", "すいどう", "air ledeng / air PAM"],
+        [32, 1, "汁", "しる", "cairan / kuah"],
+        [32, 2, "ドリップ", "ドリップ", "cairan lelehan / menetes"],
+        [32, 3, "トレー", "トレー", "baki / nampan"],
+        [32, 4, "網目トレー", "あみめトレー", "nampan berjaring"],
+        [32, 5, "排水", "はいすい", "drainase / pembuangan air"],
+        [32, 6, "密閉", "みっぺい", "tertutup rapat"],
+        [32, 7, "移し替えて", "うつしかえて", "memindahkan ke wadah lain"],
+        [32, 8, "固形", "こけい", "padat"],
+        [32, 9, "ペースト", "ペースト", "pasta"],
+        [32, 10, "劣化", "れっか", "penurunan mutu"],
+        [32, 11, "適正濃度", "てきせいのうど", "konsentrasi yang tepat"],
+        [32, 12, "食塩水", "しょくえんすい", "larutan garam"],
+        [32, 13, "工程", "こうてい", "proses"],
+        [32, 14, "選別", "せんべつ", "penyortiran"],
+        [32, 15, "分別", "ぶんべつ", "pemilahan / pemisahan"],
+        [32, 16, "裁断", "さいだん", "pemotongan"],
+        [32, 17, "魚のウロコ", "さかなのウロコ", "sisik ikan"],
+        [32, 18, "確実", "かくじつ", "pasti / terjamin"],
+        [32, 19, "廃棄する", "はいきする", "membuang"],
+        [32, 20, "骨", "ほね", "tulang"],
+        [32, 21, "製造", "せいぞう", "produksi"],
+        [32, 22, "細断", "さいだん", "pencacahan / pemotongan halus"],
+        [32, 23, "混合", "こんごう", "pencampuran"],
+        [32, 24, "成型", "せいけい", "pencetakan / pembentukan"],
+        [32, 25, "配管", "はいかん", "perpipaan"],
+
+        // Hal. 33-34
+        [33, 1, "物質", "ぶっしつ", "zat / bahan"],
+        [33, 2, "加熱殺菌", "かねつさっきん", "sterilisasi pemanasan"],
+        [33, 3, "消化", "しょうか", "pencernaan"],
+        [33, 4, "設定", "せってい", "pengaturan"],
+        [33, 5, "中心温度", "ちゅうしんおんど", "suhu inti / bagian dalam"],
+        [33, 6, "細菌", "さいきん", "bakteri"],
+        [33, 7, "かたまり", "かたまり", "gumpalan"],
+        [33, 8, "確かめます", "たしかめます", "memastikan / memeriksa"],
+        [33, 9, "冷却", "れいきゃく", "pendinginan"],
+        [34, 1, "冷える", "ひえる", "menjadi dingin"],
+        [34, 2, "増える", "ふえる", "bertambah"],
+        [34, 3, "具体的", "ぐたいてき", "secara khusus / konkret"],
+        [34, 4, "損なわない", "そこなわない", "tidak merusak"],
+        [34, 5, "次亜塩素酸ナトリウム", "じあえんそさんナトリウム", "natrium hipoklorit"],
+        [34, 6, "冷凍", "れいとう", "pembekuan / beku"],
+        [34, 7, "保存性", "ほぞんせい", "daya simpan"],
+        [34, 8, "生鮮", "せいせん", "segar"],
+        [34, 9, "凍結", "とうけつ", "pembekuan"],
+        [34, 10, "硬さ", "かたさ", "kekerasan"],
+        [34, 11, "弾力", "だんりょく", "elastisitas / kekenyalan"],
+        [34, 12, "食感", "しょっかん", "tekstur makanan"],
+        [34, 13, "風味", "ふうみ", "cita rasa / aroma"],
+        [34, 14, "短時間", "たんじかん", "waktu singkat"],
+        [34, 15, "急速", "きゅうそく", "cepat"],
+
+        // Hal. 35-36
+        [35, 1, "充填", "じゅうてん", "pengisian ke kemasan"],
+        [35, 2, "包装", "ほうそう", "pengemasan"],
+        [35, 3, "検査", "けんさ", "inspeksi / pemeriksaan"],
+        [35, 4, "選別", "せんべつ", "penyortiran"],
+        [35, 5, "殺菌", "さっきん", "sterilisasi"],
+        [35, 6, "危害要因", "きがいよういん", "faktor bahaya"],
+        [35, 7, "ボルト", "ボルト", "baut"],
+        [35, 8, "キャップ", "キャップ", "tutup botol / cap"],
+        [35, 9, "内側", "うちがわ", "bagian dalam"],
+        [35, 10, "出荷", "しゅっか", "pengiriman"],
+        [35, 11, "印字します", "いんじします", "mencetak kode / tanggal"],
+        [35, 12, "数字", "すうじ", "angka"],
+        [35, 13, "ミス", "ミス", "kesalahan"],
+        [35, 14, "発生", "はっせい", "terjadi"],
+        [35, 15, "穴", "あな", "lubang"],
+        [35, 16, "空気", "くうき", "udara"],
+        [35, 17, "もれたり", "もれたり", "bocor"],
+        [35, 18, "中身", "なかみ", "isi"],
+        [35, 19, "金属探知機", "きんぞくたんちき", "detektor logam"],
+        [35, 20, "硬質異物", "こうしついぶつ", "benda asing keras"],
+        [35, 21, "管理", "かんり", "pengelolaan / pengendalian"],
+        [35, 22, "テストピース", "テストピース", "benda uji standar"],
+        [35, 23, "正常", "せいじょう", "normal"],
+        [36, 1, "機能", "きのう", "fungsi"],
+        [36, 2, "時点", "じてん", "titik waktu"],
+        [36, 3, "X線異物検出器", "エックスせんいぶつけんしゅつき", "detektor benda asing sinar-X"],
+        [36, 4, "数量", "すうりょう", "jumlah / kuantitas"],
+        [36, 5, "不足", "ふそく", "kekurangan"],
+        [36, 6, "形状不良品", "けいじょうふりょうひん", "produk cacat bentuk"],
+        [36, 7, "プラスチック", "プラスチック", "plastik"],
+        [36, 8, "頼る", "たよる", "mengandalkan"],
+        [36, 9, "微生物検査", "びせいぶつけんさ", "pengujian mikroba"],
+        [36, 10, "法律", "ほうりつ", "hukum / aturan"],
+        [36, 11, "義務", "ぎむ", "kewajiban"],
+        [36, 12, "項目", "こうもく", "item / poin pemeriksaan"],
+        [36, 13, "自主的", "じしゅてき", "secara mandiri / sukarela"],
+        [36, 14, "配送", "はいそう", "pengiriman / distribusi"],
+        [36, 15, "サンプル", "サンプル", "sampel / contoh"],
+        [36, 16, "クレーム", "クレーム", "komplain / klaim"],
+        [36, 17, "時期", "じき", "periode / musim"],
+
+        // Hal. 37-41
+        [37, 1, "一定の割合", "いっていのわりあい", "persentase tertentu"],
+        [37, 2, "抜き出す", "ぬきだす", "mengambil sampel / mengeluarkan"],
+        [37, 3, "保管参照", "ほかんさんしょう", "acuan penyimpanan"],
+        [37, 4, "輸送中", "ゆそうちゅう", "sedang dalam pengiriman"],
+        [37, 5, "品質", "ひんしつ", "kualitas"],
+        [37, 6, "劣化", "れっか", "penurunan kualitas"],
+        [37, 7, "特別", "とくべつ", "khusus"],
+        [37, 8, "仕組み", "しくみ", "mekanisme / sistem"],
+        [37, 9, "調べる", "しらべる", "memeriksa / menyelidiki"],
+        [37, 10, "含む", "ふくむ", "termasuk / mengandung"],
+        [37, 11, "分析", "ぶんせき", "analisis"],
+        [37, 12, "管理基準", "かんりきじゅん", "batas kritis / standar kendali"],
+        [37, 13, "実行", "じっこう", "pelaksanaan"],
+        [37, 14, "監視", "かんし", "pemantauan / pengawasan"],
+        [37, 15, "原則", "げんそく", "prinsip"],
+        [37, 16, "従って", "したがって", "oleh karena itu / sesuai"],
+        [37, 17, "運用される", "うんようされる", "dioperasikan / dijalankan"],
+        [38, 1, "判断", "はんだん", "keputusan / penilaian"],
+        [38, 2, "改善措置", "かいぜんそち", "tindakan perbaikan"],
+        [38, 3, "逸脱", "いつだつ", "penyimpangan"],
+        [38, 4, "検証方法", "けんしょうほうほう", "metode verifikasi"],
+        [38, 5, "除去", "じょきょ", "penghilangan"],
+        [38, 6, "低減", "ていげん", "pengurangan"],
+        [38, 7, "有効", "ゆうこう", "efektif"],
+        [38, 8, "計画", "けいかく", "rencana"],
+        [38, 9, "記録", "きろく", "catatan"],
+        [38, 10, "内容", "ないよう", "isi"],
+        [38, 11, "文章", "ぶんしょ", "dokumen / tulisan"],
+        [38, 12, "実際", "じっさい", "kenyataan / sebenarnya"],
+        [39, 1, "惣菜", "そうざい", "lauk-pauk"],
+        [39, 2, "加熱調理する", "かねつちょうりする", "memasak dengan pemanasan"],
+        [39, 3, "管理基準", "かんりきじゅん", "batas kritis / standar kendali"],
+        [39, 4, "重要管理点", "じゅうようかんりてん", "Titik Kendali Kritis (CCP)"],
+        [39, 5, "代表的", "だいひょうてき", "umum / contoh utama"],
+        [39, 6, "具体的", "ぐたいてき", "secara spesifik"],
+        [39, 7, "参照", "さんしょう", "referensi / rujukan"],
+        [40, 1, "加熱ゾーン", "かねつゾーン", "zona pemanasan"],
+        [40, 2, "通る", "とおる", "melewati"],
+        [40, 3, "速度", "そくど", "kecepatan"],
+        [40, 4, "調整", "ちょうせい", "penyetelan / pengaturan"],
+        [40, 5, "不足", "ぶそく", "kurang / tidak mencukupi"],
+        [40, 6, "廃棄する", "はいきする", "membuang"],
+        [40, 7, "実施した", "じっしした", "telah dilaksanakan"],
+        [40, 8, "管理手段", "かんりしゅだん", "langkah pengendalian"],
+        [41, 9, "手順", "てじゅん", "prosedur / urutan"],
+        [41, 10, "あらかじめ", "あらかじめ", "sebelumnya / terlebih dahulu"],
+        [41, 11, "ハンバーグ", "ハンバーグ", "patty daging / hamburg"],
+        [41, 12, "殺菌液の濃度", "さっきんえきののうど", "konsentrasi larutan sterilisasi"],
+        [41, 13, "計る", "はかる", "mengukur"],
+        [41, 14, "事実", "じじつ", "fakta"],
+        [41, 15, "絶対", "ぜったい", "mutlak"],
+        [41, 16, "修正する", "しゅうせいする", "memperbaiki / mengoreksi"],
+
+        // Hal. 42-65 (Keselamatan Kerja & Rambu)
+        [43, 1, "労働災害", "ろうどうさいがい", "kecelakaan kerja"],
+        [43, 2, "経験", "けいけん", "pengalaman"],
+        [43, 3, "関係", "かんけい", "hubungan"],
+        [43, 4, "全て", "すべて", "semua"],
+        [43, 5, "未熟練作業者", "みじゅくれんさぎょうしゃ", "pekerja belum terampil / baru"],
+        [43, 6, "未満", "みまん", "kurang dari"],
+        [43, 7, "占める", "しめる", "menempati / porsi"],
+        [43, 8, "割合", "わりあい", "perbandingan / persentase"],
+        [43, 9, "慣れてない", "なれてない", "belum terbiasa"],
+        [43, 10, "気が付いてない", "きがついてない", "tidak menyadari"],
+        [43, 11, "多いじゅん", "おおいじゅん", "urutan terbanyak"],
+        [43, 12, "転倒", "てんとう", "terjatuh / terpeleset"],
+        [43, 13, "はさまれ", "はさまれ", "terjepit"],
+        [43, 14, "巻き込まれ", "まきこまれ", "terlilit / tertarik mesin"],
+        [43, 15, "切れる", "きれる", "terpotong / tersayat"],
+        [43, 16, "擦れ", "こすれ", "tergores / lecet gesekan"],
+        [44, 1, "主な", "おもな", "utama"],
+        [44, 2, "つまずいたり", "つまずいたり", "tersandung"],
+        [44, 3, "滑る", "すべる", "tergelincir / licin"],
+        [44, 4, "打ったり", "うったり", "terbentur / terpukul"],
+        [44, 5, "折り", "おり", "patah"],
+        [44, 6, "骨", "ほね", "tulang"],
+        [44, 7, "コンベアのギア", "コンベアのギア", "roda gigi konveyor"],
+        [44, 8, "つぶれたり", "つぶれたり", "hancur / terhimpit"],
+        [44, 9, "はさまる", "はさまる", "terjepit"],
+        [44, 10, "包丁", "ほうちょう", "pisau"],
+        [44, 11, "詰まって手", "つまってて", "tangan tersangkut saat macet"],
+        [44, 12, "階段", "かいだん", "tangga"],
+        [44, 13, "はしご", "はしご", "tangga portabel"],
+        [44, 14, "脚立", "きゃたつ", "tangga lipat / segitiga"],
+        [44, 15, "捻挫する", "ねんざする", "terkilir / keseleo"],
+        [44, 16, "オーブン", "オーブン", "oven"],
+        [44, 17, "全身", "ぜんしん", "seluruh tubuh"],
+        [45, 1, "腰痛", "ようつう", "nyeri punggung bawah / sakit pinggang"],
+        [45, 2, "繰り返す", "くりかえす", "mengulang"],
+        [45, 3, "熱中症", "ねっちゅうしょう", "heatstroke / serangan panas"],
+        [45, 4, "湿度", "しつど", "kelembapan"],
+        [45, 5, "体内", "たいない", "di dalam tubuh"],
+        [45, 6, "水分", "すいぶん", "cairan / air tubuh"],
+        [45, 7, "塩分", "えんぶん", "garam / elektrolit"],
+        [45, 8, "崩れる", "くずれる", "terganggu / runtuh"],
+        [45, 9, "体温調節", "たいおんちょうせつ", "pengaturan suhu tubuh"],
+        [45, 10, "激突", "げきとつ", "tabrakan / benturan keras"],
+        [45, 11, "目標", "もくひょう", "target / sasaran"],
+        [45, 12, "活動", "かつどう", "aktivitas"],
+        [46, 1, "不要なもの", "ふようなもの", "barang yang tidak diperlukan"],
+        [46, 2, "状態", "じょうたい", "kondisi / keadaan"],
+        [46, 3, "保ちます", "たもちます", "menjaga"],
+        [46, 4, "動線", "どうせん", "alur gerak / jalur"],
+        [46, 5, "枠の中", "わくのなか", "di dalam garis batas"],
+        [46, 6, "床のテープ", "ゆかのテープ", "garis penanda di lantai"],
+        [46, 7, "沿って", "そって", "sepanjang / mengikuti"],
+        [46, 8, "減ります", "へります", "berkurang"],
+        [46, 9, "つながります", "つながります", "berhubungan / mengarah pada"],
+        [46, 10, "感染症", "かんせんしょう", "penyakit infeksi"],
+        [46, 11, "役立ちます", "やくだちます", "bermanfaat"],
+        [46, 12, "長袖", "ながそで", "lengan panjang"],
+        [46, 13, "袖口", "そでぐち", "ujung lengan baju"],
+        [46, 14, "袖", "そで", "lengan baju"],
+        [46, 15, "まくり上げない", "まくりあげない", "tidak menggulung lengan ke atas"],
+        [47, 1, "安全保護具", "あんぜんほごぐ", "alat pelindung keselamatan"],
+        [47, 2, "高所場所", "こうしょばしょ", "tempat tinggi"],
+        [47, 3, "薬品", "やくひん", "bahan kimia / obat"],
+        [47, 4, "微粉", "びふん", "bubuk halus"],
+        [47, 5, "高圧洗浄", "こうあつせんじょう", "pencucian tekanan tinggi"],
+        [47, 6, "液体", "えきたい", "cairan"],
+        [47, 7, "騒音", "そうおん", "kebisingan"],
+        [47, 8, "難聴", "なんちょう", "gangguan pendengaran"],
+        [47, 9, "耐熱の布", "たいねつのぬの", "kain tahan panas"],
+        [47, 10, "繊維", "せんい", "serat"],
+        [47, 11, "編み", "あみ", "rajutan"],
+        [47, 12, "耐切創", "たいせっそう", "tahan sayatan / potong"],
+        [47, 13, "つま先", "つまさき", "ujung kaki / jari kaki"],
+        [47, 14, "かかと", "かかと", "tumit"],
+        [47, 15, "鋼板", "こうばん", "pelat baja"],
+        [47, 16, "装着", "そうちゃく", "pemasangan / pemakaian"],
+        [47, 17, "ステンレス鋼", "ステンレスこう", "baja tahan karat (stainless steel)"],
+        [47, 18, "耐油", "たいゆ", "tahan minyak"],
+        [47, 19, "靴底", "くつぞこ", "sol sepatu"],
+        [47, 20, "上部", "じょうぶ", "bagian atas"],
+        [48, 1, "作業手順", "さぎょうてじゅん", "prosedur kerja"],
+        [48, 2, "基本的な", "きほんてきな", "mendasar"],
+        [48, 3, "通路", "つうろ", "lorong"],
+        [48, 4, "横断方法", "おうだんほうほう", "cara menyeberang"],
+        [48, 5, "目を合わせて", "めをあわせて", "saling kontak mata"],
+        [48, 6, "くぐらない", "くぐらない", "tidak melewati bawah rintangan"],
+        [48, 7, "指差呼称", "ゆびさしこしょう", "menunjuk dan menyerukan"],
+        [48, 8, "共同", "きょうどう", "bersama / kolaborasi"],
+        [48, 9, "よそ見", "よそみ", "mengalihkan pandangan / tidak fokus"],
+        [48, 10, "無駄話", "むだばなし", "mengobrol tidak perlu saat kerja"],
+        [49, 1, "信号", "しんごう", "sinyal / isyarat"],
+        [49, 2, "標識", "ひょうしき", "rambu / tanda"],
+        [49, 3, "器具", "きぐ", "peralatan / perkakas"],
+        [49, 4, "目的", "もくてき", "tujuan"],
+        [49, 5, "行います", "おこないます", "melakukan / menerapkan"],
+        [49, 6, "理解", "りかい", "memahami"],
+        [49, 7, "示したもの", "しめしたもの", "hal yang ditunjukkan"],
+        [49, 8, "補足資料", "ほそくしりょう", "materi tambahan"],
+        [49, 9, "参照", "さんしょう", "rujukan / referensi"],
+        [49, 10, "丁寧", "ていねい", "sopan / hati-hati"],
+        [49, 11, "落ち着いて", "おちついて", "tenang"],
+        [49, 12, "無理", "むり", "memaksakan / tidak mungkin"],
+        [49, 13, "始業前点検", "しぎょうまえてんけん", "pemeriksaan sebelum mulai kerja"],
+        [49, 14, "異常", "いじょう", "kelainan / abnormal"],
+        [49, 15, "はさまる", "はさまる", "terjepit"],
+        [50, 1, "振動", "しんどう", "getaran"],
+        [50, 2, "部品", "ぶひん", "komponen / suku cadang"],
+        [50, 3, "ネジ", "ネジ", "sekrup / baut"],
+        [50, 4, "動作", "どうさ", "gerakan / operasi"],
+        [50, 5, "正常", "せいじょう", "normal"],
+        [50, 6, "点灯", "てんとう", "lampu menyala"],
+        [50, 7, "消灯", "しょうとう", "lampu padam"],
+        [50, 8, "停止", "ていし", "berhenti"],
+        [50, 9, "刃先", "はさき", "ujung mata pisau / bilah"],
+        [50, 10, "スクリュー", "スクリュー", "sekrup ulir (screw)"],
+        [50, 11, "回転", "かいてん", "berputar"],
+        [50, 12, "詰まったもの", "つまったもの", "benda yang menyangkut / macet"],
+        [50, 13, "取り除く", "とりのぞく", "mengambil / mengeluarkan"],
+        [50, 14, "操作盤", "そうさばん", "panel kontrol / operasi"],
+        [51, 1, "安全装置", "あんぜんそうち", "perangkat pengaman"],
+        [51, 2, "扉", "とびら", "pintu"],
+        [51, 3, "自動的", "じどうてき", "secara otomatis"],
+        [51, 4, "仕組み", "しくみ", "mekanisme"],
+        [51, 5, "フェールセーフ", "フェールセーフ", "fail-safe (aman saat gagal)"],
+        [51, 6, "電源", "でんげん", "sumber daya listrik"],
+        [51, 7, "チェーン", "チェーン", "rantai"],
+        [51, 8, "故障対応中", "こしょうたいおうちゅう", "sedang perbaikan kerusakan"],
+        [51, 9, "ぶら下げて", "ぶらさげて", "menggantungkan"],
+        [51, 10, "うっかり", "うっかり", "tidak sengaja / lalai"],
+        [51, 11, "フールプルーフ", "フールプルーフ", "fool-proof (anti salah pasang)"],
+        [51, 12, "メンテナンス", "メンテナンス", "pemeliharaan / perawatan"],
+        [51, 13, "安定", "あんてい", "stabil"],
+        [51, 14, "整備", "せいび", "pemeliharaan / penyetelan"],
+        [51, 15, "生産", "せいさん", "produksi"],
+        [52, 1, "洗剤", "せんざい", "deterjen / pembersih"],
+        [52, 2, "薬剤", "やくざい", "bahan kimia / obat"],
+        [52, 3, "塩素系", "えんそけい", "berbasis klorin"],
+        [52, 4, "酸性洗剤", "さんせいせんざい", "pembersih asam"],
+        [52, 5, "混ぜる", "まぜる", "mencampur"],
+        [52, 6, "同時に", "どうじに", "pada saat yang sama"],
+        [52, 7, "有毒", "ゆうどく", "beracun"],
+        [52, 8, "異常事態", "いじょうじたい", "situasi tidak normal / darurat"],
+        [52, 9, "対応", "たいおう", "penanganan / respons"],
+        [52, 10, "応じて", "おうじて", "sesuai kondisi"],
+        [52, 11, "緊急", "きんきゅう", "darurat"],
+        [52, 12, "勝手に", "かってに", "sembarangan / tanpa izin"],
+        [52, 13, "行動", "こうどう", "tindakan"],
+        [52, 14, "倒れる", "たおれる", "roboh / jatuh pingsan"],
+        [53, 1, "あわてて", "あわてて", "terburu-buru / panik"],
+        [53, 2, "助ける", "たすける", "menolong / membantu"],
+        [53, 3, "二次災害", "にじさいがい", "kecelakaan susulan"],
+        [53, 4, "日頃", "ひごろ", "sehari-hari"],
+        [53, 5, "訓練", "くんれん", "latihan"],
+        [53, 6, "火災", "かさい", "kebakaran"],
+        [53, 7, "避難訓練", "ひなんくんれん", "latihan evakuasi"],
+        [53, 8, "レバー", "レバー", "tuas"],
+        [53, 9, "ぐらぐらする", "ぐらぐらする", "bergoyang / tidak kokoh"],
+        [53, 10, "点滅", "てんめつ", "berkedip"],
+        [53, 11, "身につけて", "みにつけて", "menguasai / mengenakan"],
+        [54, 1, "事例", "じれい", "contoh kasus / studi kasus"],
+        [54, 2, "学ぶ", "まなぶ", "mempelajari"],
+        [54, 3, "社内", "しゃない", "di dalam perusahaan"],
+        [54, 4, "身近", "みじか", "dekat / akrab"],
+        [54, 5, "社外", "しゃがい", "di luar perusahaan"],
+        [54, 6, "覚える", "おぼえる", "mengingat / menghafal"],
+        [54, 7, "ヒヤリハット", "ヒヤリハット", "kejadian nyaris celaka"],
+        [54, 8, "軽い", "かるい", "ringan"],
+        [54, 9, "件", "けん", "kasus / kejadian"],
+        [54, 10, "法則", "ほうそく", "hukum / aturan"],
+        [54, 11, "ハインリッヒ", "ハインリッヒ", "Heinrich"],
+        [55, 1, "体験", "たいけん", "pengalaman langsung"],
+        [55, 2, "全員", "ぜんいん", "semua orang"],
+        [55, 3, "共有", "きょうゆう", "berbagi informasi"],
+        [55, 4, "改善", "かいぜん", "perbaikan"],
+        [55, 5, "進む", "すすむ", "maju / berjalan"],
+        [55, 6, "実際", "じっさい", "sebenarnya"],
+        [55, 7, "潜在的", "せんざいてき", "tersembunyi / potensial"],
+        [55, 8, "力", "ちから", "kekuatan"],
+        [55, 9, "文字", "もじ", "huruf / tulisan"],
+        [55, 10, "感電する", "かんでんする", "tersengat listrik"],
+        [55, 11, "酸欠になる", "さんけつになる", "kekurangan oksigen"],
+        [55, 12, "有害物にやられる", "ゆうがいぶつにやられる", "terpapar zat berbahaya"],
+        [55, 13, "くずれる", "くずれる", "runtuh / ambruk"],
+        [55, 14, "爆発", "ばくはつ", "ledakan"],
+        [55, 15, "漏れる", "もれる", "bocor"],
+        [56, 1, "姿勢", "しせい", "postur / sikap tubuh"],
+        [56, 2, "イラスト", "イラスト", "ilustrasi / gambar"],
+        [56, 3, "示した", "しめした", "ditunjukkan"],
+        [56, 4, "警戒", "けいかい", "kewaspadaan"],
+        [56, 5, "積まれた", "つまれた", "ditumpuk"],
+        [56, 6, "煮物", "にもの", "masakan rebus"],
+        [56, 7, "ガスコンロ", "ガスコンロ", "kompor gas"],
+        [56, 8, "室内", "しつない", "di dalam ruangan"],
+        [56, 9, "トレー", "トレー", "baki"],
+        [56, 10, "移動", "いどう", "perpindahan / memindahkan"],
+        [56, 11, "拭き取って", "ふきとって", "mengelap hingga bersih"],
+        [57, 1, "両手", "りょうて", "kedua tangan"],
+        [57, 2, "通路", "つうろ", "lorong / jalur"],
+        [57, 3, "空箱", "からばこ", "kotak kosong"],
+        [57, 4, "つまずき", "つまずき", "tersandung"],
+        [57, 5, "転倒", "てんとう", "terjatuh"],
+        [57, 6, "重ねて", "かさねて", "menumpuk"],
+        [57, 7, "数", "かず", "jumlah"],
+        [57, 8, "突然", "とつぜん", "tiba-tiba"],
+        [58, 1, "引っ掛かって", "ひっかかって", "tersangkut"],
+        [58, 2, "除去", "じょきょ", "menyingkirkan / membuang"],
+        [58, 3, "確実", "かくじつ", "memastikan"],
+        [58, 4, "原因", "げんいん", "penyebab"],
+        [58, 5, "対策", "たいさく", "tindakan pencegahan"],
+        [60, 6, "滑り", "すべり", "licin / tergelincir"],
+        [60, 7, "加工する", "かこうする", "memproses / mengolah"],
+        [60, 8, "落ちる", "おちる", "jatuh ke bawah"],
+        [60, 9, "棚", "たな", "rak"],
+        [60, 10, "脚立", "きゃたつ", "tangga lipat"],
+        [60, 11, "止め金具", "とめかなぐ", "pengunci / pengait penahan"],
+        [60, 12, "鉄板", "てっぱん", "pelat besi"],
+        [60, 13, "作業台", "さぎょうだい", "meja kerja"],
+        [60, 14, "移そう", "うつそう", "memindahkan"],
+        [60, 15, "素手で", "すでで", "dengan tangan kosong"],
+        [60, 16, "直後", "ちょくご", "segera setelah"],
+        [60, 17, "鍋", "なべ", "panci"],
+        [60, 18, "釜", "かま", "ketel / dandang"],
+        [61, 1, "腰痛", "ようつう", "nyeri punggung bawah"],
+        [61, 2, "感じる", "かんじる", "merasakan"],
+        [61, 3, "不安定", "ふあんてい", "tidak stabil"],
+        [61, 4, "膝", "ひざ", "lutut"],
+        [61, 5, "曲げて", "まげて", "menekuk / membengkokkan"],
+        [61, 6, "抱えて", "かかえて", "mengangkat / mendekap"],
+        [61, 7, "伸ばす", "のばす", "meluruskan"],
+        [61, 8, "生あん工程", "せいあんこうてい", "proses pasta kacang mentah"],
+        [61, 9, "ホッパー", "ホッパー", "hopper / corong penampung"],
+        [61, 10, "豆", "まめ", "kacang"],
+        [61, 11, "計量", "けいりょう", "penimbangan / pengukuran"],
+        [61, 12, "繰り返し", "くりかえし", "berulang kali"],
+        [61, 13, "ふらつき", "ふらつき", "pusing / sempoyongan"],
+        [61, 14, "診断", "しんだん", "diagnosis"],
+        [61, 15, "汗", "あせ", "keringat"],
+        [62, 1, "安静", "あんせい", "istirahat tenang"],
+        [62, 2, "緩める", "ゆるめる", "melonggarkan"],
+        [62, 3, "脇の下", "わきのした", "ketiak"],
+        [62, 4, "足の付け根", "あしのつけね", "pangkal paha / kaki"],
+        [62, 5, "スポーツドリンク", "スポーツドリンク", "minuman elektrolit / olahraga"],
+        [62, 6, "激突", "げきとつ", "bentrokan / tabrakan"],
+        [62, 7, "一時停止", "いちじていし", "berhenti sejenak"],
+        [62, 8, "運転者", "うんてんしゃ", "pengemudi"],
+        [63, 1, "立入禁止", "たちいりきんし", "[Rambu] Dilarang masuk"],
+        [63, 2, "開放厳禁", "かいほうげんきん", "[Rambu] Dilarang keras membuka"],
+        [63, 3, "点検中", "てんけんちゅう", "[Rambu] Sedang diperiksa"],
+        [63, 4, "スイッチをいれるな", "スイッチをいれるな", "[Rambu] Jangan hidupkan sakelar"],
+        [63, 5, "手を触れるな", "てをふれるな", "[Rambu] Jangan sentuh"],
+        [63, 6, "はさまれ注意", "はさまれちゅうい", "[Rambu] Hati-hati terjepit"],
+        [63, 7, "火傷注意", "やけどちゅうい", "[Rambu] Hati-hati luka bakar"],
+        [63, 8, "高温注意", "こうおんちゅうい", "[Rambu] Hati-hati suhu tinggi"],
+        [64, 1, "足元注意", "あしもとちゅうい", "[Rambu] Perhatikan pijakan kaki"],
+        [64, 2, "危険転倒注意", "きけんてんとうちゅうい", "[Rambu] Bahaya terjatuh"],
+        [64, 3, "開口部注意", "かいこうぶちゅうい", "[Rambu] Hati-hati lubang / bukaan"],
+        [64, 4, "転落注意", "てんらくちゅうい", "[Rambu] Hati-hati jatuh dari ketinggian"],
+        [64, 5, "切断注意", "せつだんちゅうい", "[Rambu] Hati-hati terpotong"],
+        [64, 6, "回転物に手をだすな", "かいてんぶつにてをだすな", "[Rambu] Jangan sentuh benda berputar"],
+        [64, 7, "感電注意", "かんでんちゅうい", "[Rambu] Hati-hati sengatan listrik"],
+        [64, 8, "頭上注意", "ずじょうちゅうい", "[Rambu] Hati-hati bagian atas kepala"],
+        [65, 1, "ゴーグル着用", "ゴーグルちゃくよう", "[Rambu] Wajib memakai goggle"],
+        [65, 2, "保護メガネ着用", "ほごめがねちゃくよう", "[Rambu] Wajib memakai kacamata pelindung"],
+        [65, 3, "非常口", "ひじょうぐち", "[Rambu] Pintu darurat"],
+        [65, 4, "消火器", "しょうかき", "[Rambu] Alat pemadam api (APAR)"]
+      ];
+
+      // Normalize into clean objects with stable unique IDs
+      const VOCAB_LIST = RAW_ITEMS.map(function (row, idx) {
+        const page = Number(row[0]);
+        const num = Number(row[1]);
+        const jp = String(row[2] || "").trim();
+        const reading = String(row[3] || jp).trim();
+        const meaning = String(row[4] || "").trim();
+        return {
+          id: "emput-" + page + "-" + num + "-" + idx,
+          page: page,
+          num: num,
+          jp: jp,
+          reading: reading,
+          meaning: meaning
+        };
+      });
+
+      const STORAGE_MASTERED = "emput_mastered_ids_v1";
+      const STORAGE_FAV = "emput_favorite_ids_v1";
+
+      function readIdSet(storageKey) {
+        try {
+          const raw = localStorage.getItem(storageKey);
+          if (!raw) return new Set();
+          const parsed = JSON.parse(raw);
+          return Array.isArray(parsed) ? new Set(parsed) : new Set();
+        } catch (_e) {
+          return new Set();
+        }
+      }
+
+      function writeIdSet(storageKey, idSet) {
+        try {
+          localStorage.setItem(storageKey, JSON.stringify(Array.from(idSet)));
+        } catch (_e) {
+          // Safe no-op if storage is unavailable
+        }
+      }
+
+      const state = {
+        frontSide: "jp", // "jp" | "id"
+        pageRange: "all", // "all" | "p1_10" | "p11_25" | "p26_41" | "p42_65"
+        statusFilter: "all", // "all" | "unmastered" | "mastered" | "fav"
+        deck: [],
+        index: 0,
+        flipped: false,
+        mastered: readIdSet(STORAGE_MASTERED),
+        favorites: readIdSet(STORAGE_FAV),
+        quiz: {
+          pageRange: "all",
+          mode: "meaning",
+          current: null,
+          answered: false,
+          score: 0,
+          total: 0
+        }
+      };
+
+      const dom = {
+        panelFlashcard: document.getElementById("panelFlashcard"),
+        panelQuiz: document.getElementById("panelQuiz"),
+        panelList: document.getElementById("panelList"),
+        tabFlashcard: document.getElementById("tabFlashcard"),
+        tabQuiz: document.getElementById("tabQuiz"),
+        tabList: document.getElementById("tabList"),
+        frontSelect: document.getElementById("frontSelect"),
+        cardChapterSelect: document.getElementById("cardChapterSelect"),
+        cardStatusSelect: document.getElementById("cardStatusSelect"),
+        masteredCountBadge: document.getElementById("masteredCountBadge"),
+        remainingCountText: document.getElementById("remainingCountText"),
+        progressFill: document.getElementById("progressFill"),
+        flashcard3d: document.getElementById("flashcard3d"),
+        frontPageBadge: document.getElementById("frontPageBadge"),
+        backPageBadge: document.getElementById("backPageBadge"),
+        btnFavFront: document.getElementById("btnFavFront"),
+        btnFavBack: document.getElementById("btnFavBack"),
+        frontBody: document.getElementById("frontBody"),
+        backBody: document.getElementById("backBody"),
+        cardOrderText: document.getElementById("cardOrderText"),
+        cardEmptyBox: document.getElementById("cardEmptyBox"),
+        btnPrev: document.getElementById("btnPrev"),
+        btnNext: document.getElementById("btnNext"),
+        btnShuffle: document.getElementById("btnShuffle"),
+        btnToggleMaster: document.getElementById("btnToggleMaster"),
+        quizScoreBadge: document.getElementById("quizScoreBadge"),
+        quizPageSelect: document.getElementById("quizPageSelect"),
+        quizModeSelect: document.getElementById("quizModeSelect"),
+        quizPromptText: document.getElementById("quizPromptText"),
+        quizQuestionWord: document.getElementById("quizQuestionWord"),
+        quizOptionsList: document.getElementById("quizOptionsList"),
+        quizFeedback: document.getElementById("quizFeedback"),
+        btnNextQuiz: document.getElementById("btnNextQuiz"),
+        searchInput: document.getElementById("searchInput"),
+        listPageSelect: document.getElementById("listPageSelect"),
+        listFilterSelect: document.getElementById("listFilterSelect"),
+        listCounter: document.getElementById("listCounter"),
+        vocabList: document.getElementById("vocabList"),
+        toastBox: document.getElementById("toastBox")
+      };
+
+      let toastTimer = null;
+      function notify(msg) {
+        if (!dom.toastBox) return;
+        dom.toastBox.textContent = msg;
+        dom.toastBox.classList.add("is-shown");
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          if (dom.toastBox) dom.toastBox.classList.remove("is-shown");
+        }, 2000);
+      }
+
+      function escapeText(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function matchPageRange(page, range) {
+        if (range === "p1_10") return page >= 1 && page <= 10;
+        if (range === "p11_25") return page >= 11 && page <= 25;
+        if (range === "p26_41") return page >= 26 && page <= 41;
+        if (range === "p42_65") return page >= 42 && page <= 65;
+        return true;
+      }
+
+      function getFilteredDeck(range, status) {
+        return VOCAB_LIST.filter(function (item) {
+          if (!matchPageRange(item.page, range)) return false;
+          if (status === "mastered") return state.mastered.has(item.id);
+          if (status === "unmastered") return !state.mastered.has(item.id);
+          if (status === "fav") return state.favorites.has(item.id);
+          return true;
+        });
+      }
+
+      function rebuildDeck(targetId) {
+        state.deck = getFilteredDeck(state.pageRange, state.statusFilter);
+        state.flipped = false;
+        if (dom.flashcard3d) dom.flashcard3d.classList.remove("is-flipped");
+
+        if (state.deck.length === 0) {
+          state.index = 0;
+          return;
+        }
+        if (targetId) {
+          const found = state.deck.findIndex(function (it) {
+            return it.id === targetId;
+          });
+          state.index = found >= 0 ? found : 0;
+        } else if (state.index >= state.deck.length) {
+          state.index = 0;
+        }
+      }
+
+      function renderProgress() {
+        const rangeTotal = VOCAB_LIST.filter(function (it) {
+          return matchPageRange(it.page, state.pageRange);
+        }).length;
+
+        const rangeMastered = VOCAB_LIST.filter(function (it) {
+          return matchPageRange(it.page, state.pageRange) && state.mastered.has(it.id);
+        }).length;
+
+        const unmastered = Math.max(0, rangeTotal - rangeMastered);
+        const pct = rangeTotal > 0 ? Math.round((rangeMastered / rangeTotal) * 100) : 0;
+
+        if (dom.masteredCountBadge) {
+          dom.masteredCountBadge.textContent = "✅ Hafal: " + rangeMastered + " / " + rangeTotal;
+        }
+        if (dom.remainingCountText) {
+          dom.remainingCountText.textContent = "Sisa Kartu Belum Hafal: " + unmastered;
+        }
+        if (dom.progressFill) {
+          dom.progressFill.style.width = pct + "%";
+        }
+      }
+
+      function syncFavButtons(item) {
+        const isFav = item ? state.favorites.has(item.id) : false;
+        const label = isFav ? "★ Favorit" : "☆ Favorit";
+        [dom.btnFavFront, dom.btnFavBack].forEach(function (btn) {
+          if (!btn) return;
+          btn.textContent = label;
+          btn.classList.toggle("is-fav", isFav);
+          btn.disabled = !item;
+        });
+      }
+
+      function renderFlashcard() {
+        renderProgress();
+
+        const hasCards = state.deck.length > 0;
+        if (dom.flashcard3d) dom.flashcard3d.classList.toggle("hidden", !hasCards);
+        if (dom.cardEmptyBox) dom.cardEmptyBox.classList.toggle("hidden", hasCards);
+        if (dom.btnPrev) dom.btnPrev.disabled = !hasCards;
+        if (dom.btnNext) dom.btnNext.disabled = !hasCards;
+        if (dom.btnShuffle) dom.btnShuffle.disabled = state.deck.length <= 1;
+        if (dom.btnToggleMaster) dom.btnToggleMaster.disabled = !hasCards;
+
+        if (!hasCards) {
+          syncFavButtons(null);
+          if (dom.cardOrderText) dom.cardOrderText.textContent = "Kartu 0 / 0";
+          return;
+        }
+
+        const item = state.deck[state.index];
+        if (!item) return;
+
+        const isMastered = state.mastered.has(item.id);
+        const pageLabel = "Hal. " + item.page + " • No. " + item.num;
+
+        if (dom.frontPageBadge) dom.frontPageBadge.textContent = pageLabel;
+        if (dom.backPageBadge) dom.backPageBadge.textContent = pageLabel;
+        if (dom.cardOrderText) {
+          dom.cardOrderText.textContent = "Kartu " + (state.index + 1) + " / " + state.deck.length;
+        }
+
+        syncFavButtons(item);
+
+        if (dom.btnToggleMaster) {
+          dom.btnToggleMaster.textContent = isMastered ? "↺ Belum Hafal" : "✓ Hafal";
+          dom.btnToggleMaster.classList.toggle("is-mastered", isMastered);
+        }
+
+        const hasDistinctReading = item.reading && item.reading !== item.jp;
+
+        if (state.frontSide === "jp") {
+          if (dom.frontBody) {
+            dom.frontBody.innerHTML = '<p class="main-jp jp">' + escapeText(item.jp) + "</p>";
+          }
+          if (dom.backBody) {
+            dom.backBody.innerHTML =
+              '<p class="main-id">' +
+              escapeText(item.meaning) +
+              "</p>" +
+              (hasDistinctReading
+                ? '<div class="sub-reading jp">' + escapeText(item.reading) + "</div>"
+                : "");
+          }
+        } else {
+          if (dom.frontBody) {
+            dom.frontBody.innerHTML = '<p class="main-id">' + escapeText(item.meaning) + "</p>";
+          }
+          if (dom.backBody) {
+            dom.backBody.innerHTML =
+              '<p class="main-jp jp">' +
+              escapeText(item.jp) +
+              "</p>" +
+              (hasDistinctReading
+                ? '<div class="sub-reading jp">' + escapeText(item.reading) + "</div>"
+                : "");
+          }
+        }
+      }
+
+      function flipFlashcard() {
+        if (state.deck.length === 0 || !dom.flashcard3d) return;
+        state.flipped = !state.flipped;
+        dom.flashcard3d.classList.toggle("is-flipped", state.flipped);
+      }
+
+      function moveCard(step) {
+        if (state.deck.length === 0) return;
+        state.flipped = false;
+        if (dom.flashcard3d) dom.flashcard3d.classList.remove("is-flipped");
+        const len = state.deck.length;
+        state.index = (state.index + step + len) % len;
+        renderFlashcard();
+      }
+
+      function shuffleDeck() {
+        if (state.deck.length <= 1) return;
+        const arr = state.deck.slice();
+        for (let i = arr.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const tmp = arr[i];
+          arr[i] = arr[j];
+          arr[j] = tmp;
+        }
+        state.deck = arr;
+        state.index = 0;
+        state.flipped = false;
+        if (dom.flashcard3d) dom.flashcard3d.classList.remove("is-flipped");
+        renderFlashcard();
+        notify("Kartu diacak");
+      }
+
+      function toggleMasterCurrent() {
+        if (state.deck.length === 0) return;
+        const item = state.deck[state.index];
+        if (!item) return;
+
+        if (state.mastered.has(item.id)) {
+          state.mastered.delete(item.id);
+          notify("Ditandai Belum Hafal");
+        } else {
+          state.mastered.add(item.id);
+          notify("Ditandai Hafal ✓");
+        }
+        writeIdSet(STORAGE_MASTERED, state.mastered);
+
+        if (state.statusFilter === "mastered" || state.statusFilter === "unmastered") {
+          rebuildDeck();
+        }
+        renderFlashcard();
+        renderVocabList();
+      }
+
+      function toggleFavorite(item) {
+        if (!item) return;
+        if (state.favorites.has(item.id)) {
+          state.favorites.delete(item.id);
+          notify("Dihapus dari Favorit");
+        } else {
+          state.favorites.add(item.id);
+          notify("Disimpan ke Favorit ★");
+        }
+        writeIdSet(STORAGE_FAV, state.favorites);
+        syncFavButtons(item);
+        if (state.statusFilter === "fav") {
+          rebuildDeck();
+          renderFlashcard();
+        }
+        renderVocabList();
+      }
+
+      // Quiz
+      function updateQuizScore() {
+        if (dom.quizScoreBadge) {
+          dom.quizScoreBadge.textContent = "Skor: " + state.quiz.score + " / " + state.quiz.total;
+        }
+      }
+
+      function buildQuizQuestion() {
+        const pool = VOCAB_LIST.filter(function (it) {
+          return matchPageRange(it.page, state.quiz.pageRange);
+        });
+        const source = pool.length >= 4 ? pool : VOCAB_LIST;
+
+        const target = source[Math.floor(Math.random() * source.length)];
+        const distractors = source
+          .filter(function (it) {
+            return it.id !== target.id;
+          })
+          .sort(function () {
+            return Math.random() - 0.5;
+          })
+          .slice(0, 3);
+
+        const choices = [target].concat(distractors).sort(function () {
+          return Math.random() - 0.5;
+        });
+
+        state.quiz.current = target;
+        state.quiz.answered = false;
+
+        if (dom.quizFeedback) {
+          dom.quizFeedback.classList.add("hidden");
+          dom.quizFeedback.className = "quiz-msg hidden";
+          dom.quizFeedback.textContent = "";
+        }
+
+        if (dom.quizQuestionWord) {
+          dom.quizQuestionWord.textContent = target.jp;
+        }
+
+        if (dom.quizPromptText) {
+          dom.quizPromptText.textContent =
+            state.quiz.mode === "reading"
+              ? "Pilih bacaan / furigana yang tepat:"
+              : "Pilih arti bahasa Indonesia yang tepat:";
+        }
+
+        if (!dom.quizOptionsList) return;
+        dom.quizOptionsList.innerHTML = "";
+
+        choices.forEach(function (opt) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = state.quiz.mode === "reading" ? "quiz-opt jp" : "quiz-opt";
+          btn.textContent = state.quiz.mode === "reading" ? opt.reading : opt.meaning;
+          btn.addEventListener("click", function () {
+            onQuizOptionClick(opt, btn);
+          });
+          dom.quizOptionsList.appendChild(btn);
+        });
+      }
+
+      function onQuizOptionClick(chosen, btnEl) {
+        if (state.quiz.answered || !state.quiz.current) return;
+        state.quiz.answered = true;
+        state.quiz.total += 1;
+
+        const correctItem = state.quiz.current;
+        const isRight = chosen.id === correctItem.id;
+        if (isRight) state.quiz.score += 1;
+        updateQuizScore();
+
+        const rightText =
+          state.quiz.mode === "reading" ? correctItem.reading : correctItem.meaning;
+
+        if (dom.quizOptionsList) {
+          const allBtns = dom.quizOptionsList.querySelectorAll("button");
+          allBtns.forEach(function (b) {
+            b.disabled = true;
+            if (b.textContent === rightText) {
+              b.classList.add("is-right");
+            }
+          });
+        }
+
+        if (!isRight && btnEl) {
+          btnEl.classList.add("is-wrong");
+        }
+
+        if (dom.quizFeedback) {
+          dom.quizFeedback.classList.remove("hidden");
+          dom.quizFeedback.className = isRight ? "quiz-msg is-right" : "quiz-msg is-wrong";
+          dom.quizFeedback.textContent = isRight
+            ? "Benar! " + correctItem.jp + " (" + correctItem.reading + ") = " + correctItem.meaning
+            : "Kurang tepat. Jawaban: " + correctItem.jp + " (" + correctItem.reading + ") — " + correctItem.meaning;
+        }
+      }
+
+      // Vocabulary List
+      function renderVocabList() {
+        if (!dom.vocabList) return;
+
+        const q = dom.searchInput ? dom.searchInput.value.trim().toLowerCase() : "";
+        const range = dom.listPageSelect ? dom.listPageSelect.value : "all";
+        const filter = dom.listFilterSelect ? dom.listFilterSelect.value : "all";
+
+        const items = VOCAB_LIST.filter(function (it) {
+          if (!matchPageRange(it.page, range)) return false;
+          if (filter === "mastered" && !state.mastered.has(it.id)) return false;
+          if (filter === "unmastered" && state.mastered.has(it.id)) return false;
+          if (filter === "fav" && !state.favorites.has(it.id)) return false;
+          if (!q) return true;
+          return (
+            it.jp.toLowerCase().includes(q) ||
+            it.reading.toLowerCase().includes(q) ||
+            it.meaning.toLowerCase().includes(q)
+          );
+        });
+
+        if (dom.listCounter) {
+          dom.listCounter.textContent = "Menampilkan " + items.length + " kotoba";
+        }
+
+        dom.vocabList.innerHTML = "";
+
+        if (items.length === 0) {
+          dom.vocabList.innerHTML = '<div class="empty-state">Tidak ada kotoba yang ditemukan.</div>';
+          return;
+        }
+
+        items.forEach(function (it) {
+          const isM = state.mastered.has(it.id);
+          const isF = state.favorites.has(it.id);
+
+          const row = document.createElement("div");
+          row.className = "list-item";
+
+          const info = document.createElement("div");
+          info.innerHTML =
+            '<p class="list-jp jp">' +
+            escapeText(it.jp) +
+            ' <span class="list-reading">' +
+            escapeText(it.reading) +
+            "</span></p>" +
+            '<div class="list-id">' +
+            escapeText(it.meaning) +
+            "</div>" +
+            '<div class="list-meta">' +
+            '<span class="tag-chip">Hal. ' +
+            it.page +
+            " • No. " +
+            it.num +
+            "</span>" +
+            (isM ? '<span class="tag-chip mastered">✓ Hafal</span>' : "") +
+            (isF ? '<span class="tag-chip fav">★ Favorit</span>' : "") +
+            "</div>";
+
+          const actions = document.createElement("div");
+          actions.className = "list-actions";
+
+          const favBtn = document.createElement("button");
+          favBtn.type = "button";
+          favBtn.className = "btn-mini";
+          favBtn.textContent = isF ? "★" : "☆";
+          favBtn.title = "Simpan ke Favorit";
+          favBtn.addEventListener("click", function () {
+            toggleFavorite(it);
+          });
+
+          const openBtn = document.createElement("button");
+          openBtn.type = "button";
+          openBtn.className = "btn-mini open";
+          openBtn.textContent = "Kartu";
+          openBtn.addEventListener("click", function () {
+            state.pageRange = "all";
+            state.statusFilter = "all";
+            if (dom.cardChapterSelect) dom.cardChapterSelect.value = "all";
+            if (dom.cardStatusSelect) dom.cardStatusSelect.value = "all";
+            rebuildDeck(it.id);
+            setActiveTab("flashcard");
+            renderFlashcard();
+          });
+
+          actions.appendChild(favBtn);
+          actions.appendChild(openBtn);
+          row.appendChild(info);
+          row.appendChild(actions);
+          dom.vocabList.appendChild(row);
+        });
+      }
+
+      function setActiveTab(name) {
+        const f = name === "flashcard";
+        const q = name === "quiz";
+        const l = name === "list";
+
+        if (dom.panelFlashcard) dom.panelFlashcard.classList.toggle("hidden", !f);
+        if (dom.panelQuiz) dom.panelQuiz.classList.toggle("hidden", !q);
+        if (dom.panelList) dom.panelList.classList.toggle("hidden", !l);
+
+        if (dom.tabFlashcard) dom.tabFlashcard.classList.toggle("is-active", f);
+        if (dom.tabQuiz) dom.tabQuiz.classList.toggle("is-active", q);
+        if (dom.tabList) dom.tabList.classList.toggle("is-active", l);
+
+        if (q && !state.quiz.current) buildQuizQuestion();
+        if (l) renderVocabList();
+      }
+
+      function bindAll() {
+        if (dom.frontSelect) {
+          dom.frontSelect.addEventListener("change", function (e) {
+            state.frontSide = e.target.value === "id" ? "id" : "jp";
+            state.flipped = false;
+            if (dom.flashcard3d) dom.flashcard3d.classList.remove("is-flipped");
+            renderFlashcard();
+          });
+        }
+
+        if (dom.cardChapterSelect) {
+          dom.cardChapterSelect.addEventListener("change", function (e) {
+            state.pageRange = e.target.value || "all";
+            state.index = 0;
+            rebuildDeck();
+            renderFlashcard();
+          });
+        }
+
+        if (dom.cardStatusSelect) {
+          dom.cardStatusSelect.addEventListener("change", function (e) {
+            state.statusFilter = e.target.value || "all";
+            state.index = 0;
+            rebuildDeck();
+            renderFlashcard();
+          });
+        }
+
+        if (dom.flashcard3d) {
+          dom.flashcard3d.addEventListener("click", flipFlashcard);
+          dom.flashcard3d.addEventListener("keydown", function (e) {
+            if (e.key === " " || e.key === "Enter") {
+              e.preventDefault();
+              flipFlashcard();
+            }
+          });
+        }
+
+        [dom.btnFavFront, dom.btnFavBack].forEach(function (btn) {
+          if (!btn) return;
+          btn.addEventListener("click", function (e) {
+            e.stopPropagation();
+            if (state.deck.length > 0) {
+              toggleFavorite(state.deck[state.index]);
+            }
+          });
+        });
+
+        if (dom.btnPrev) dom.btnPrev.addEventListener("click", function () { moveCard(-1); });
+        if (dom.btnNext) dom.btnNext.addEventListener("click", function () { moveCard(1); });
+        if (dom.btnShuffle) dom.btnShuffle.addEventListener("click", shuffleDeck);
+        if (dom.btnToggleMaster) dom.btnToggleMaster.addEventListener("click", toggleMasterCurrent);
+
+        if (dom.tabFlashcard) dom.tabFlashcard.addEventListener("click", function () { setActiveTab("flashcard"); });
+        if (dom.tabQuiz) dom.tabQuiz.addEventListener("click", function () { setActiveTab("quiz"); });
+        if (dom.tabList) dom.tabList.addEventListener("click", function () { setActiveTab("list"); });
+
+        if (dom.quizPageSelect) {
+          dom.quizPageSelect.addEventListener("change", function (e) {
+            state.quiz.pageRange = e.target.value || "all";
+            buildQuizQuestion();
+          });
+        }
+
+        if (dom.quizModeSelect) {
+          dom.quizModeSelect.addEventListener("change", function (e) {
+            state.quiz.mode = e.target.value === "reading" ? "reading" : "meaning";
+            buildQuizQuestion();
+          });
+        }
+
+        if (dom.btnNextQuiz) dom.btnNextQuiz.addEventListener("click", buildQuizQuestion);
+
+        if (dom.searchInput) dom.searchInput.addEventListener("input", renderVocabList);
+        if (dom.listPageSelect) dom.listPageSelect.addEventListener("change", renderVocabList);
+        if (dom.listFilterSelect) dom.listFilterSelect.addEventListener("change", renderVocabList);
+      }
+
+      bindAll();
+      rebuildDeck();
+      renderFlashcard();
+      updateQuizScore();
+      buildQuizQuestion();
+      renderVocabList();
+    })();
+  </script>
+</body>
+</html>
